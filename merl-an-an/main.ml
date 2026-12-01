@@ -2,7 +2,7 @@ open Brr
 
 let ( !! ) = Jstr.v
 
-let print_in_array (results : (Merl_an.Data.Command.t, string) result list) =
+let table_of_cmds (results : (Merl_an.Data.Command.t, string) result list) =
   let td ?at string = El.td ?at [ El.txt (Jstr.v string) ] in
   let children =
     List.map
@@ -21,9 +21,7 @@ let print_in_array (results : (Merl_an.Data.Command.t, string) result list) =
   in
   El.table children
 
-let read (json : Yojson.Safe.t) = Merl_an.Data.Command.t_of_yojson json
-
-let get_json file =
+let cmds_of_file file =
   let blob = File.as_blob file in
   Blob.text blob
   |> Fut.map @@ function
@@ -34,27 +32,24 @@ let get_json file =
            (fun json ->
              match Yojson.Safe.from_string json with
              | exception exn -> Error (Printexc.to_string exn)
-             | json -> Ok (read json))
+             | json -> Ok (Merl_an.Data.Command.t_of_yojson json))
            all_json
 
-let main () =
+open Fut.Syntax
+
+let main _ev =
   let input = El.find_first_by_selector !!"#file-input" |> Option.get in
   let _listener =
     Ev.listen Ev.change
       (fun _evt ->
-        ignore
-        @@
-        let files = El.Input.files input in
-        if List.length files > 2 then
-          Console.error [ "Too many files selected" ];
-        ();
-        let open Fut.Syntax in
-        let+ json = get_json (List.hd files) in
-        let cmds_array = print_in_array json in
-        let () = El.append_children (Document.body G.document) [ cmds_array ] in
-        ())
+        match El.Input.files input with
+        | [] | _ :: _ :: _ -> Console.error [ "Too many files selected" ]
+        | [ file ] ->
+            Fut.await (cmds_of_file file) @@ fun cmds ->
+            let cmds_table = table_of_cmds cmds in
+            El.append_children (Document.body G.document) [ cmds_table ])
       (El.as_target input)
   in
   ()
 
-let _ = main ()
+let _unlistener = Ev.listen Ev.load main (Document.as_target G.document)
