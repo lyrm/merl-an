@@ -32,6 +32,9 @@
   ppx_enumerate
   ppx_yojson_conv
   ptime
+  js_of_ocaml-compiler
+  brr
+  ppx_blob
   merlin-lib
   dot-merlin-reader
   (merlin :with-test)

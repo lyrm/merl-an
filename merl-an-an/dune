@@ -1,0 +1,9 @@
+(executable
+ (name main)
+ (libraries brr yojson merl-an)
+ (modes js))
+
+(rule
+ (action
+  (copy main.bc.js main.js))
+ (mode promote))

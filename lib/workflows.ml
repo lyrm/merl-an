@@ -49,6 +49,7 @@ let analyze ~backend ~repeats ~cache_workflow ~merlin_path ~proj_dirs ~data_dir
       Data.with_data ~backend ~force_yes ~merlin ~data_dir ~proj_paths
         (fun data ->
           let* () =
+            (* Check Merlin setup on a sample file *)
             match files with
             | [] -> Ok ()
             | sample_file :: _ -> (
@@ -109,7 +110,7 @@ let analyze ~backend ~repeats ~cache_workflow ~merlin_path ~proj_dirs ~data_dir
                   id_counter
               | Some (samples, new_id_counter) -> (
                   match
-                    Samples.analyze ~init_cache ~merlin ~repeats ~stream:write
+                    Samples.analyze ~init_cache ~merlin ~repeats ~write
                       ~filter_outliers ~verbose samples
                   with
                   | Ok () -> new_id_counter

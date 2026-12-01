@@ -25,6 +25,10 @@ type t
 (** The streaming channels and configuration used to collect and write analysis
     data. *)
 
+module Command : sig
+  type t = { sample_id : int; cmd : Merlin.Cmd.t } [@@deriving yojson]
+end
+
 (* TODO: this shouldn't be only exactly merlin and data_dir, but all configuration data. and the data should be stored in Data.t as well*)
 val with_data :
   backend:backend ->

@@ -103,11 +103,11 @@ end
 module Cmd : sig
   type merlin
 
-  type t
+  type t [@@deriving yojson]
   (** Represents a concrete [ocamlmerlin] command including location and
       everything *)
 
-  val yojson_of_t : t -> Yojson.Safe.t
+  val to_string : t -> string
 
   val make :
     query_type:Query_type.t ->

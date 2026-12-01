@@ -91,7 +91,7 @@ module Query_response = struct
 end
 
 module Command = struct
-  type t = { sample_id : int; cmd : Merlin.Cmd.t } [@@deriving yojson_of]
+  type t = { sample_id : int; cmd : Merlin.Cmd.t } [@@deriving yojson]
 
   let pp ppf data =
     Format.fprintf ppf "%s%!" (Yojson.Safe.to_string (yojson_of_t data))
